@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 from src.config import RagConfig
 from src.generate import REFUSAL_TEXT, generate_answer
 from src.retrieve import retrieve
+from src.logger import log_run
+
 
 app = FastAPI(title="Docs Q&A With Receipts")
 CONFIG = RagConfig()
@@ -33,14 +35,29 @@ def ask(req: AskRequest):
     best_score = chunks[0].score if chunks else 0.0
 
     if not chunks or best_score < CONFIG.min_score:
+        input_tokens = 0
+        output_tokens = 0
         answer = REFUSAL_TEXT
         refused = True
     else:
         gen = generate_answer(req.question, chunks, CONFIG)
+        input_tokens = gen.input_tokens
+        output_tokens = gen.output_tokens
         answer = gen.answer
         refused = answer.strip().lower().startswith("i don't know")
 
     latency_ms = round((time.perf_counter() - start) * 1000)
+
+    log_run(
+        question=req.question,
+        config=CONFIG,
+        chunks=chunks,
+        refused=refused,
+        answer=answer,
+        latency_ms=latency_ms,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+    )
 
     return AskResponse(
         answer=answer,
