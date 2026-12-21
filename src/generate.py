@@ -18,7 +18,14 @@ If the context does not contain the answer, reply exactly: I don't know based on
 Context:
 {context}
 
-Question: {question}"""
+Question: {question}""",
+    
+    "v_weak": """Answer the user's question about FastAPI using the context below.
+
+Context:
+{context}
+
+Question: {question}""",
 }
 
 @dataclass(frozen=True)
