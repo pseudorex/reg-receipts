@@ -113,7 +113,7 @@ Each broken config was run against the same **10 questions** (5 answerable FastA
 | `no_overlap` | `chunk_overlap=0` | **5 answered** | 5 refused (4 L1, 1 L2) | `3,144` chunks; shifted boundaries happened to land better hits on this small set |
 | `huge_chunks` | `chunk_size=3000, overlap=200` | 4 answered (1 L2 refused) | 5 refused (4 L1, 1 L2) | `629` chunks; diluted similarity scores (`0.48–0.52`) and spiked prompts up to **4,874 tokens** |
 | `tiny_chunks` | `chunk_size=50, overlap=10` | 3 answered (2 L2 refused) | 5 refused (2 leaked past L1) | `38,317` chunks; inflated scores let World Cup (`0.390`) & Everest (`0.362`) leak past `0.35`, and answers became fragments |
-| `weak_prompt` | Removed *"ONLY context"* rule | *Pending run* | *Pending run* | Run `python -m src.experiments weak_prompt` to observe hallucination |
+| `weak_prompt` | Removed *"ONLY context"* rule | 5 answered (no forced citations) | 4 refused (L1), 1 *answered* | Answered previously refused questions and broke exact refusal detection on *"latest version"* (`refused=false` even though the context lacked it) |
 
 ---
 
