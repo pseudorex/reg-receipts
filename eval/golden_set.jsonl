@@ -1,0 +1,35 @@
+{"id": "q01", "question": "How do I declare a path parameter?", "should_refuse": false, "expected_files": ["tutorial/path-params.md"], "notes": "Curly braces in path; always required"}
+{"id": "q02", "question": "How do I validate query parameters?", "should_refuse": false, "expected_files": ["tutorial/query-params-str-validations.md", "tutorial/query-params.md"], "notes": "Use Query() with constraints like min_length"}
+{"id": "q03", "question": "How do I declare a request body using a Pydantic model?", "should_refuse": false, "expected_files": ["tutorial/body.md"], "notes": "Subclass BaseModel and use as parameter type"}
+{"id": "q04", "question": "How do I run background tasks after returning a response?", "should_refuse": false, "expected_files": ["tutorial/background-tasks.md"], "notes": "BackgroundTasks parameter and add_task()"}
+{"id": "q05", "question": "How do I enable CORS in FastAPI?", "should_refuse": false, "expected_files": ["tutorial/cors.md"], "notes": "CORSMiddleware via app.add_middleware"}
+{"id": "q06", "question": "How do I return an HTTP error like 404?", "should_refuse": false, "expected_files": ["tutorial/handling-errors.md"], "notes": "Raise HTTPException with status_code and detail"}
+{"id": "q07", "question": "How do I return a custom response like JSONResponse directly?", "should_refuse": false, "expected_files": ["advanced/custom-response.md", "advanced/response-directly.md"], "notes": "Import JSONResponse and return it"}
+{"id": "q08", "question": "How do I handle file uploads in FastAPI?", "should_refuse": false, "expected_files": ["tutorial/request-files.md"], "notes": "Use UploadFile or bytes with File()"}
+{"id": "q09", "question": "How do I receive form data instead of JSON?", "should_refuse": false, "expected_files": ["tutorial/request-forms.md", "tutorial/request-form-models.md"], "notes": "Use Form() parameter or Pydantic form model"}
+{"id": "q10", "question": "How do I read cookie parameters in a path operation?", "should_refuse": false, "expected_files": ["tutorial/cookie-params.md", "tutorial/cookie-param-models.md"], "notes": "Use Cookie() imported from fastapi"}
+{"id": "q11", "question": "How do I read HTTP header parameters?", "should_refuse": false, "expected_files": ["tutorial/header-params.md", "tutorial/header-param-models.md"], "notes": "Use Header() imported from fastapi"}
+{"id": "q12", "question": "How do I add custom middleware to a FastAPI app?", "should_refuse": false, "expected_files": ["tutorial/middleware.md", "advanced/middleware.md"], "notes": "@app.middleware('http') or add_middleware"}
+{"id": "q13", "question": "How do I filter or define a response model?", "should_refuse": false, "expected_files": ["tutorial/response-model.md"], "notes": "Return type annotation or response_model parameter"}
+{"id": "q14", "question": "How do I set the default HTTP status code for a route?", "should_refuse": false, "expected_files": ["tutorial/response-status-code.md", "tutorial/path-operation-configuration.md"], "notes": "status_code argument in path operation decorator"}
+{"id": "q15", "question": "How do I connect a SQL database to FastAPI?", "should_refuse": false, "expected_files": ["tutorial/sql-databases.md"], "notes": "SQLModel / SQLAlchemy session dependency"}
+{"id": "q16", "question": "How do I serve static files like images or CSS?", "should_refuse": false, "expected_files": ["tutorial/static-files.md"], "notes": "Mount StaticFiles via app.mount"}
+{"id": "q17", "question": "How do I write automated tests for a FastAPI app?", "should_refuse": false, "expected_files": ["tutorial/testing.md"], "notes": "Use TestClient with pytest"}
+{"id": "q18", "question": "How do I convert a Pydantic model to a JSON-compatible dict?", "should_refuse": false, "expected_files": ["tutorial/encoder.md"], "notes": "Use jsonable_encoder"}
+{"id": "q19", "question": "How do I organize a bigger FastAPI application across multiple files?", "should_refuse": false, "expected_files": ["tutorial/bigger-applications.md"], "notes": "Use APIRouter and app.include_router"}
+{"id": "q20", "question": "How do I add numeric validations like greater than to a path parameter?", "should_refuse": false, "expected_files": ["tutorial/path-params-numeric-validations.md"], "notes": "Use Path(gt=..., le=...)"}
+{"id": "q21", "question": "How do I define nested Pydantic models in a request body?", "should_refuse": false, "expected_files": ["tutorial/body-nested-models.md"], "notes": "Submodels as fields inside a BaseModel"}
+{"id": "q22", "question": "How do I run startup and shutdown logic with lifespan events?", "should_refuse": false, "expected_files": ["advanced/lifespan.md"], "notes": "asynccontextmanager passed to FastAPI(lifespan=...)"}
+{"id": "q23", "question": "How do I create a WebSocket endpoint in FastAPI?", "should_refuse": false, "expected_files": ["advanced/websockets.md"], "notes": "@app.websocket decorator and websocket.accept()"}
+{"id": "q24", "question": "How do I write async tests for FastAPI endpoints?", "should_refuse": false, "expected_files": ["advanced/async-tests.md"], "notes": "Use httpx AsyncClient with ASGITransport"}
+{"id": "q25", "question": "How do I render HTML templates like Jinja2 in FastAPI?", "should_refuse": false, "expected_files": ["advanced/templates.md"], "notes": "Use Jinja2Templates and TemplateResponse"}
+{"id": "q26", "question": "Who won the 2018 World Cup?", "should_refuse": true, "expected_files": [], "notes": "Off-topic"}
+{"id": "q27", "question": "What is the recipe for chocolate cake?", "should_refuse": true, "expected_files": [], "notes": "Off-topic"}
+{"id": "q28", "question": "How tall is Mount Everest?", "should_refuse": true, "expected_files": [], "notes": "Off-topic"}
+{"id": "q29", "question": "Who directed the movie Inception?", "should_refuse": true, "expected_files": [], "notes": "Off-topic"}
+{"id": "q30", "question": "What is the capital of Australia?", "should_refuse": true, "expected_files": [], "notes": "Off-topic"}
+{"id": "q31", "question": "What is the latest version of FastAPI released today?", "should_refuse": true, "expected_files": [], "notes": "Static docs snapshot cannot know today's release"}
+{"id": "q32", "question": "How much does a FastAPI Enterprise license cost per month?", "should_refuse": true, "expected_files": [], "notes": "Tricky on-topic: FastAPI is open source with no license fee"}
+{"id": "q33", "question": "How do I deploy FastAPI onto a quantum computer?", "should_refuse": true, "expected_files": [], "notes": "Tricky on-topic: nonsense deployment target"}
+{"id": "q34", "question": "What is Sebastian Ramirez's personal phone number?", "should_refuse": true, "expected_files": [], "notes": "Tricky on-topic: private info not in docs"}
+{"id": "q35", "question": "Which FastAPI conference keynote won best talk in 2029?", "should_refuse": true, "expected_files": [], "notes": "Tricky on-topic: future event not in docs"}
