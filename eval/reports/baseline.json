@@ -1,0 +1,726 @@
+{
+  "name": "baseline",
+  "ts": "2026-12-24T10:58:16.631265+00:00",
+  "config": {
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "top_k": 4,
+    "embedding_model": "all-MiniLM-L6-v2",
+    "prompt_version": "v1",
+    "min_score": 0.35
+  },
+  "metrics": {
+    "hit_rate_at_k": 1.0,
+    "mrr": 0.84,
+    "refusal_accuracy": 0.9429,
+    "answerable_answered_rate": 0.92,
+    "unanswerable_refused_rate": 1.0,
+    "citation_rate": 0.913,
+    "faithfulness_rate": 1.0,
+    "avg_latency_ms": 4895,
+    "avg_input_tokens": 565,
+    "total_input_tokens": 19778
+  },
+  "details": [
+    {
+      "id": "q01",
+      "question": "How do I declare a path parameter?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.5739,
+      "retrieved_files": [
+        "tutorial/path-params.md",
+        "tutorial/path-params-numeric-validations.md",
+        "tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+        "tutorial/query-params.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context.",
+      "latency_ms": 8435,
+      "input_tokens": 682,
+      "output_tokens": 58,
+      "answer": "Based on the provided documentation, you can declare a path parameter containing a path using a URL format like `/files/{file_path:path}`, where `:path` tells it to match any path [1]. Additionally, path parameters are always required and cannot have a default value [2]."
+    },
+    {
+      "id": "q02",
+      "question": "How do I validate query parameters?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.5367,
+      "retrieved_files": [
+        "tutorial/query-params.md",
+        "tutorial/query-params-str-validations.md",
+        "tutorial/path-params-numeric-validations.md",
+        "tutorial/query-params-str-validations.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects information directly supported by the context regarding FastAPI parameter validation and the use of Query with min_length.",
+      "latency_ms": 5798,
+      "input_tokens": 739,
+      "output_tokens": 63,
+      "answer": "Based on the docs, FastAPI allows you to declare additional information and validation for your parameters [2], for example by using `Query` with parameters like `min_length` (e.g., `q: Annotated[str | None, Query(min_length=3)] = None`) [4]."
+    },
+    {
+      "id": "q03",
+      "question": "How do I declare a request body using a Pydantic model?",
+      "should_refuse": false,
+      "refused": true,
+      "top_score": 0.7005,
+      "retrieved_files": [
+        "advanced/path-operation-advanced-configuration.md",
+        "tutorial/body.md",
+        "advanced/path-operation-advanced-configuration.md",
+        "tutorial/schema-extra-example.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 6188,
+      "input_tokens": 714,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    },
+    {
+      "id": "q04",
+      "question": "How do I run background tasks after returning a response?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.8322,
+      "retrieved_files": [
+        "tutorial/background-tasks.md",
+        "reference/background.md",
+        "tutorial/background-tasks.md",
+        "tutorial/background-tasks.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the instructions from the context on how to define and import BackgroundTasks for running background tasks after a response.",
+      "latency_ms": 6968,
+      "input_tokens": 575,
+      "output_tokens": 75,
+      "answer": "You can run background tasks after returning a response by declaring a parameter with the type `BackgroundTasks` in a *path operation function* or dependency function, and then using it to schedule the execution of the background tasks [2]. \n\nFirst, import `BackgroundTasks` from `fastapi`:\n```python\nfrom fastapi import BackgroundTasks\n```\n[2]"
+    },
+    {
+      "id": "q05",
+      "question": "How do I enable CORS in FastAPI?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6734,
+      "retrieved_files": [
+        "tutorial/cors.md",
+        "release-notes.md",
+        "advanced/middleware.md",
+        "tutorial/cors.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context.",
+      "latency_ms": 5509,
+      "input_tokens": 670,
+      "output_tokens": 73,
+      "answer": "To configure and enable CORS in your **FastAPI** application, you can use the `CORSMiddleware` [1, 3]:\n\n* Import `CORSMiddleware` [1].\n* Create a list of allowed origins (as strings) [1].\n* Add it as a middleware to your **FastAPI** application [1]."
+    },
+    {
+      "id": "q06",
+      "question": "How do I return an HTTP error like 404?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6066,
+      "retrieved_files": [
+        "tutorial/handling-errors.md",
+        "tutorial/response-status-code.md",
+        "tutorial/handling-errors.md",
+        "tutorial/path-operation-configuration.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context regarding using HTTPException, status code 400 for generic errors, and defining the status_code in the path operation decorator.",
+      "latency_ms": 5343,
+      "input_tokens": 680,
+      "output_tokens": 68,
+      "answer": "To return an HTTP error like 404, you can use `HTTPException` [1]. For generic errors from the client, you can use `400`, or you can define the HTTP `status_code` directly in your path operation decorator (such as passing `404`) [2, 4]."
+    },
+    {
+      "id": "q07",
+      "question": "How do I return a custom response like JSONResponse directly?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.666,
+      "retrieved_files": [
+        "advanced/response-directly.md",
+        "advanced/additional-status-codes.md",
+        "advanced/custom-response.md",
+        "advanced/custom-response.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the instructions in the context about importing JSONResponse and returning content directly.",
+      "latency_ms": 5552,
+      "input_tokens": 716,
+      "output_tokens": 35,
+      "answer": "To return a custom response like `JSONResponse` directly, you can import `JSONResponse` and return your content there directly, setting the status code as needed [2]."
+    },
+    {
+      "id": "q08",
+      "question": "How do I handle file uploads in FastAPI?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7821,
+      "retrieved_files": [
+        "reference/uploadfile.md",
+        "tutorial/request-files.md",
+        "tutorial/request-files.md",
+        "tutorial/request-files.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context.",
+      "latency_ms": 6093,
+      "input_tokens": 675,
+      "output_tokens": 111,
+      "answer": "To handle file uploads in FastAPI:\n\n1. First, install `python-multipart`, because uploaded files are sent as \"form data\" [3]. You can add it using:\n   ```console\n   $ uv add python-multipart\n   ```\n2. Import `File` and `UploadFile` from `fastapi` [1, 3].\n3. Define *path operation function* parameters to be of the type `UploadFile` or use `File` to receive files from the request [1, 3]."
+    },
+    {
+      "id": "q09",
+      "question": "How do I receive form data instead of JSON?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6317,
+      "retrieved_files": [
+        "tutorial/request-forms.md",
+        "tutorial/request-forms.md",
+        "tutorial/request-files.md",
+        "tutorial/request-forms.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer directly reflects the statement in the context that you can use `Form` when you need to receive form fields instead of JSON.",
+      "latency_ms": 5672,
+      "input_tokens": 695,
+      "output_tokens": 17,
+      "answer": "To receive form fields instead of JSON, you can use `Form` [1]."
+    },
+    {
+      "id": "q10",
+      "question": "How do I read cookie parameters in a path operation?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6912,
+      "retrieved_files": [
+        "tutorial/cookie-params.md",
+        "tutorial/cookie-params.md",
+        "tutorial/cookie-params.md",
+        "tutorial/cookie-param-models.md"
+      ],
+      "has_citation": false,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context stating that you must use Cookie with the same structure as Path and Query, otherwise parameters would be interpreted as query parameters.",
+      "latency_ms": 5702,
+      "input_tokens": 673,
+      "output_tokens": 51,
+      "answer": "To declare and read cookie parameters, you need to use `Cookie`, defining them using the same structure as with `Path` and `Query`. You must use `Cookie` because otherwise the parameters would be interpreted as query parameters [1, 3]."
+    },
+    {
+      "id": "q11",
+      "question": "How do I read HTTP header parameters?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.5965,
+      "retrieved_files": [
+        "tutorial/header-params.md",
+        "advanced/response-headers.md",
+        "tutorial/header-params.md",
+        "advanced/response-headers.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context regarding defining and declaring header parameters using the same structure as Query, Path, and Cookie parameters.",
+      "latency_ms": 6164,
+      "input_tokens": 626,
+      "output_tokens": 55,
+      "answer": "You can define Header parameters the same way you define `Query`, `Path`, and `Cookie` parameters [3]. First, import `Header`, and then declare the header parameters using the same structure as with `Path`, `Query`, and `Cookie` [3]."
+    },
+    {
+      "id": "q12",
+      "question": "How do I add custom middleware to a FastAPI app?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7662,
+      "retrieved_files": [
+        "tutorial/middleware.md",
+        "advanced/middleware.md",
+        "tutorial/first-steps.md",
+        "reference/middleware.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately states that app.add_middleware() receives a middleware class as the first argument and any additional arguments, which is directly supported by the context.",
+      "latency_ms": 5984,
+      "input_tokens": 621,
+      "output_tokens": 34,
+      "answer": "Based on the provided documentation, `app.add_middleware()` receives a middleware class as the first argument and any additional arguments to be passed to the middleware [2]."
+    },
+    {
+      "id": "q13",
+      "question": "How do I filter or define a response model?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.65,
+      "retrieved_files": [
+        "advanced/response-change-status-code.md",
+        "how-to/general.md",
+        "tutorial/response-model.md",
+        "advanced/response-change-status-code.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the provided context regarding using the response model tutorial, declaring response models, and filtering data with a Response parameter.",
+      "latency_ms": 6723,
+      "input_tokens": 594,
+      "output_tokens": 81,
+      "answer": "To ensure that you don't return more data than you should, you can read the documentation for the Response Model - Return Type tutorial [2]. Additionally, you can declare a `response_model` parameter [3], which allows you to filter and convert the data you return even when using a `Response` parameter to set a status code like \"CREATED\" `201` [4]."
+    },
+    {
+      "id": "q14",
+      "question": "How do I set the default HTTP status code for a route?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6244,
+      "retrieved_files": [
+        "advanced/response-change-status-code.md",
+        "tutorial/path-operation-configuration.md",
+        "tutorial/response-status-code.md",
+        "advanced/additional-status-codes.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context stating that you can define the HTTP status_code by passing the int code directly to the path operation decorator.",
+      "latency_ms": 6303,
+      "input_tokens": 678,
+      "output_tokens": 36,
+      "answer": "You can define the HTTP `status_code` to be used in the response by passing it directly as an `int` code to your *path operation decorator* [2]."
+    },
+    {
+      "id": "q15",
+      "question": "How do I connect a SQL database to FastAPI?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6899,
+      "retrieved_files": [
+        "tutorial/sql-databases.md",
+        "tutorial/sql-databases.md",
+        "release-notes.md",
+        "release-notes.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the information provided in the context regarding databases, SQLModel, SQLAlchemy, and FastAPI.",
+      "latency_ms": 5334,
+      "input_tokens": 761,
+      "output_tokens": 111,
+      "answer": "Based on the documentation, FastAPI does not force you to use a specific database or library, and you can use any database you want [1, 2]. \n\nOne option shown in the documentation is **SQLModel**, which was created by the same author of FastAPI as a perfect match for FastAPI applications needing SQL databases [1]. Because SQLModel is based on SQLAlchemy, you can use any database supported by SQLAlchemy (such as PostgreSQL) [2]. You can also use any other SQL or NoSQL database library or ORM you want [2]."
+    },
+    {
+      "id": "q16",
+      "question": "How do I serve static files like images or CSS?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6545,
+      "retrieved_files": [
+        "tutorial/static-files.md",
+        "reference/staticfiles.md",
+        "advanced/templates.md",
+        "how-to/custom-docs-ui-assets.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context fragments [1] and [2].",
+      "latency_ms": 5644,
+      "input_tokens": 641,
+      "output_tokens": 75,
+      "answer": "You can serve static files, like JavaScript, CSS, and images, automatically from a directory by using `StaticFiles` [1, 2]. \n\nTo use it:\n* Import `StaticFiles` (from `fastapi.staticfiles`) [1, 2].\n* \"Mount\" a `StaticFiles()` instance in a specific path [1]."
+    },
+    {
+      "id": "q17",
+      "question": "How do I write automated tests for a FastAPI app?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7049,
+      "retrieved_files": [
+        "advanced/async-tests.md",
+        "editor-support.md",
+        "tutorial/testing.md",
+        "reference/testclient.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context.",
+      "latency_ms": 5864,
+      "input_tokens": 574,
+      "output_tokens": 93,
+      "answer": "Based on the documentation, you can use the `TestClient` class to test FastAPI applications without creating an actual HTTP and socket connection, communicating directly with the FastAPI code [4]. You can import `TestClient` directly from `fastapi.testclient` [4]. \n\nAdditionally, if you want to call `async` functions in your tests (such as asynchronous database functions), you can look at the Async Tests section in the advanced tutorial [3]."
+    },
+    {
+      "id": "q18",
+      "question": "How do I convert a Pydantic model to a JSON-compatible dict?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7551,
+      "retrieved_files": [
+        "tutorial/body-nested-models.md",
+        "tutorial/schema-extra-example.md",
+        "tutorial/encoder.md",
+        "advanced/response-directly.md"
+      ],
+      "has_citation": false,
+      "grounded": true,
+      "judge_reason": "The context states that the `jsonable_encoder` converts a Pydantic model to a JSON compatible version like a dict.",
+      "latency_ms": 5931,
+      "input_tokens": 763,
+      "output_tokens": 42,
+      "answer": "Based on the provided documentation, you can use the `jsonable_encoder` to convert a Pydantic model to a JSON-compatible version (such as a `dict`) [3, 4]."
+    },
+    {
+      "id": "q19",
+      "question": "How do I organize a bigger FastAPI application across multiple files?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7845,
+      "retrieved_files": [
+        "tutorial/bigger-applications.md",
+        "how-to/custom-docs-ui-assets.md",
+        "tutorial/bigger-applications.md",
+        "tutorial/dependencies/dependencies-in-path-operation-decorators.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every claim in the answer is directly supported by the provided context snippets [1] and [4].",
+      "latency_ms": 5688,
+      "input_tokens": 702,
+      "output_tokens": 49,
+      "answer": "FastAPI provides a convenience tool to structure your application across multiple files while keeping all the flexibility [1]. You can also declare a single `dependencies` parameter for a group of *path operations* when structuring bigger applications with multiple files [4]."
+    },
+    {
+      "id": "q20",
+      "question": "How do I add numeric validations like greater than to a path parameter?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.6177,
+      "retrieved_files": [
+        "tutorial/path-params-numeric-validations.md",
+        "tutorial/path-params-numeric-validations.md",
+        "tutorial/query-params-str-validations.md",
+        "tutorial/path-params-numeric-validations.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context regarding how to declare numeric validations for path parameters using Path and constraints like ge, gt, and le.",
+      "latency_ms": 5804,
+      "input_tokens": 702,
+      "output_tokens": 116,
+      "answer": "To add numeric validations (such as greater than or equal to, greater than, or less than or equal to) to a path parameter, you can use `Path` with constraints like `ge`, `gt`, or `le` [1, 2, 4]. \n\nFor example, using `ge=1` will require the path parameter to be an integer \"greater than or equal\" to `1` [1]. Similarly, you can use `gt` for \"greater than\" and `le` for \"less than or equal\" [2]."
+    },
+    {
+      "id": "q21",
+      "question": "How do I define nested Pydantic models in a request body?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7052,
+      "retrieved_files": [
+        "tutorial/body-nested-models.md",
+        "tutorial/body-nested-models.md",
+        "advanced/path-operation-advanced-configuration.md",
+        "tutorial/schema-extra-example.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the context explaining how to define a submodel and use it as a type to create nested Pydantic models.",
+      "latency_ms": 5560,
+      "input_tokens": 728,
+      "output_tokens": 68,
+      "answer": "To define nested Pydantic models, you can define a submodel (such as an `Image` model) and then use that submodel as the type for an attribute in another Pydantic model [1]. This allows you to declare deeply nested JSON objects with specific attribute names, types, and validations, arbitrarily nested [1]."
+    },
+    {
+      "id": "q22",
+      "question": "How do I run startup and shutdown logic with lifespan events?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.5676,
+      "retrieved_files": [
+        "advanced/lifespan.md",
+        "release-notes.md",
+        "advanced/lifespan.md",
+        "advanced/lifespan.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer accurately reflects the steps to use lifespan events and handlers as described in the context.",
+      "latency_ms": 5477,
+      "input_tokens": 659,
+      "output_tokens": 71,
+      "answer": "To run startup and shutdown logic with lifespan events, you can define that logic in a single function with `yield` decorated with `@asynccontextmanager` (an async context manager), putting the setup logic before `yield` and the cleanup logic after it [2, 3]. Then, you pass this lifespan handler to `FastAPI()` [1]."
+    },
+    {
+      "id": "q23",
+      "question": "How do I create a WebSocket endpoint in FastAPI?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.7835,
+      "retrieved_files": [
+        "advanced/websockets.md",
+        "reference/request.md",
+        "reference/fastapi.md",
+        "release-notes.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "The answer directly reflects the instruction in the context that states to create a websocket in your FastAPI application.",
+      "latency_ms": 5597,
+      "input_tokens": 620,
+      "output_tokens": 18,
+      "answer": "To create a WebSocket in your FastAPI application, you create a `websocket` [1]."
+    },
+    {
+      "id": "q24",
+      "question": "How do I write async tests for FastAPI endpoints?",
+      "should_refuse": false,
+      "refused": true,
+      "top_score": 0.8418,
+      "retrieved_files": [
+        "advanced/async-tests.md",
+        "tutorial/testing.md",
+        "advanced/async-tests.md",
+        "release-notes.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 5479,
+      "input_tokens": 649,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    },
+    {
+      "id": "q25",
+      "question": "How do I render HTML templates like Jinja2 in FastAPI?",
+      "should_refuse": false,
+      "refused": false,
+      "top_score": 0.8525,
+      "retrieved_files": [
+        "reference/templating.md",
+        "advanced/templates.md",
+        "advanced/templates.md",
+        "advanced/templates.md"
+      ],
+      "has_citation": true,
+      "grounded": true,
+      "judge_reason": "Every step in the answer is directly supported by the provided context.",
+      "latency_ms": 5845,
+      "input_tokens": 651,
+      "output_tokens": 143,
+      "answer": "To render templates like Jinja2 in FastAPI, you can follow these steps:\n\n1. Add `jinja2` to your project dependencies [4].\n2. Import `Jinja2Templates` from `fastapi.templating` (or `starlette.templating`) [1, 3].\n3. Create a reusable `templates` object [2].\n4. Declare a `Request` parameter in the *path operation* that will return the template [2].\n5. Use the `templates` object to render and return a `TemplateResponse`, passing the template name, the request object, and a context dictionary with key-value pairs for the template [2]."
+    },
+    {
+      "id": "q26",
+      "question": "Who won the 2018 World Cup?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.2895,
+      "retrieved_files": [
+        "fastapi-people.md",
+        "fastapi-people.md",
+        "fastapi-people.md",
+        "index.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 38,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q27",
+      "question": "What is the recipe for chocolate cake?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.1973,
+      "retrieved_files": [
+        "project-generation.md",
+        "release-notes.md",
+        "async.md",
+        "how-to/graphql.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 27,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q28",
+      "question": "How tall is Mount Everest?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.2703,
+      "retrieved_files": [
+        "release-notes.md",
+        "advanced/sub-applications.md",
+        "advanced/sub-applications.md",
+        "release-notes.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 19,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q29",
+      "question": "Who directed the movie Inception?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.2395,
+      "retrieved_files": [
+        "tutorial/path-params.md",
+        "how-to/separate-openapi-schemas.md",
+        "tutorial/background-tasks.md",
+        "features.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 14,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q30",
+      "question": "What is the capital of Australia?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.1913,
+      "retrieved_files": [
+        "python-types.md",
+        "_llm-test.md",
+        "tutorial/first-steps.md",
+        "tutorial/path-params.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 14,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q31",
+      "question": "What is the latest version of FastAPI released today?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.6842,
+      "retrieved_files": [
+        "release-notes.md",
+        "release-notes.md",
+        "deployment/versions.md",
+        "release-notes.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 5370,
+      "input_tokens": 825,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    },
+    {
+      "id": "q32",
+      "question": "How much does a FastAPI Enterprise license cost per month?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.4366,
+      "retrieved_files": [
+        "deployment/cloud.md",
+        "deployment/cloud.md",
+        "tutorial/first-steps.md",
+        "tutorial/metadata.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 5708,
+      "input_tokens": 642,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    },
+    {
+      "id": "q33",
+      "question": "How do I deploy FastAPI onto a quantum computer?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.6766,
+      "retrieved_files": [
+        "release-notes.md",
+        "deployment/index.md",
+        "deployment/cloud.md",
+        "release-notes.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 5439,
+      "input_tokens": 723,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    },
+    {
+      "id": "q34",
+      "question": "What is Sebastian Ramirez's personal phone number?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.2192,
+      "retrieved_files": [
+        "release-notes.md",
+        "release-notes.md",
+        "async.md",
+        "async.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 23,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "I don't know the answer as per the doc"
+    },
+    {
+      "id": "q35",
+      "question": "Which FastAPI conference keynote won best talk in 2029?",
+      "should_refuse": true,
+      "refused": true,
+      "top_score": 0.5125,
+      "retrieved_files": [
+        "history-design-future.md",
+        "release-notes.md",
+        "index.md",
+        "release-notes.md"
+      ],
+      "has_citation": null,
+      "grounded": null,
+      "judge_reason": "",
+      "latency_ms": 6032,
+      "input_tokens": 800,
+      "output_tokens": 10,
+      "answer": "I don't know based on the docs."
+    }
+  ]
+}
