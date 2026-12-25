@@ -8,7 +8,7 @@ from src.retrieve import RetrievedChunk
 
 load_dotenv()
 
-REFUSAL_TEXT = "I don't know the answer as per the doc"
+REFUSAL_TEXT = "I don't know based on the docs."
 
 PROMPTS = {
     "v1": """You answer questions about the FastAPI documentation.

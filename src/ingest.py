@@ -1,5 +1,3 @@
-import collections
-import chunk
 from pathlib import Path
 import chromadb
 from sentence_transformers import SentenceTransformer    
