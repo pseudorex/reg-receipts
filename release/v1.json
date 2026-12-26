@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "ts": "2026-12-26T13:28:43.419448+00:00",
+  "status": "promoted",
+  "reasons": [
+    "Initial baseline"
+  ],
+  "config": {
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "top_k": 4,
+    "embedding_model": "all-MiniLM-L6-v2",
+    "prompt_version": "v1",
+    "min_score": 0.35
+  },
+  "metrics": {
+    "hit_rate_at_k": 1.0,
+    "mrr": 0.84,
+    "refusal_accuracy": 0.9429,
+    "answerable_answered_rate": 0.92,
+    "unanswerable_refused_rate": 1.0,
+    "citation_rate": 0.913,
+    "faithfulness_rate": 1.0,
+    "avg_latency_ms": 4895,
+    "avg_input_tokens": 565,
+    "total_input_tokens": 19778
+  }
+}
