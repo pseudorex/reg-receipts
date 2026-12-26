@@ -48,6 +48,9 @@ rag-receipts/
   eval/
     golden_set.jsonl    # 35-question benchmark (25 answerable, 10 unanswerable)
     reports/            # Saved JSON evaluation reports per config
+  release/
+    v1.json             # Immutable release manifest (config + metrics + status)
+    active.json         # Pointer to the currently active release
   src/
     config.py           # Immutable RagConfig dataclass + collection naming
     chunking.py         # Overlapping fixed-size chunker with heading metadata
@@ -61,10 +64,44 @@ rag-receipts/
     eval_judge.py       # LLM-as-a-judge faithfulness evaluator
     eval_run.py         # Full 35-question eval runner with retry logic
     compare_eval.py     # Side-by-side comparison table across saved reports
+    releases.py         # Immutable release registry + active pointer
   logs/runs.jsonl       # Query history (gitignored)
   requirements.txt      # Pinned Python dependencies
   README.md
 ```
+
+---
+
+## Codebase Guide (File-by-File Map & Key APIs)
+
+### Project 1: Core RAG App + Receipts
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `src/config.py` | Immutable home for all RAG settings | `RagConfig`, `collection_name` | `@dataclass(frozen=True)`, `@property` |
+| `src/chunking.py` | Reads `.md` docs and slices overlapping chunks with heading metadata | `Chunk`, `_nearest_heading()`, `chunk_text()`, `load_and_chunk_docs()` | `Path.rglob("*.md")`, `.relative_to().as_posix()`, `re.findall(..., re.MULTILINE)`, `enumerate()` |
+| `src/ingest.py` | Embeds chunks and upserts them into local Chroma in batches | `ingest_docs()` | `SentenceTransformer`, `.encode().tolist()`, `chromadb.PersistentClient`, `get_or_create_collection(metadata={"hnsw:space": "cosine"})`, `collection.upsert()` |
+| `src/retrieve.py` | Embeds user questions with the same model and returns top-`k` chunks + cosine similarity | `RetrievedChunk`, `_get_model()`, `retrieve()` | `_MODEL_CACHE`, `client.get_collection()`, `collection.query(..., include=[...])`, `zip()` |
+| `src/generate.py` | Builds numbered `[1][2]` context, applies versioned prompts, calls Gemini | `PROMPTS`, `REFUSAL_TEXT`, `GenerationResult`, `format_context()`, `generate_answer()` | `load_dotenv()`, `os.getenv()`, `genai.Client`, `client.models.generate_content()`, `response.usage_metadata` |
+| `src/logger.py` | Appends one structured JSON line per request to `logs/runs.jsonl` | `log_run()` | `datetime.now(timezone.utc).isoformat()`, `Path.mkdir(parents=True, exist_ok=True)`, `json.dumps()` |
+| `src/app.py` | FastAPI `POST /ask` endpoint with two-layer refusal | `AskRequest`, `SourceItem`, `AskResponse`, `ask()` | `FastAPI()`, `pydantic.BaseModel`, `Field(..., min_length=1)`, `@app.post(..., response_model=...)`, `time.perf_counter()` |
+| `src/experiments.py` | Exploratory runner across broken/test configs | `EXPERIMENTS`, `ensure_ingested()`, `run_experiment()` | `client.list_collections()`, `sys.argv`, `time.sleep()` |
+
+### Project 2: Automated Eval Harness
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `eval/golden_set.jsonl` | Fixed 35-question benchmark (`25` answerable, `5` off-topic, `5` tricky on-topic) | `id`, `question`, `should_refuse`, `expected_files`, `notes` | JSONL format (one JSON object per line) |
+| `src/eval_retrieval.py` | Fast zero-LLM retrieval evaluation (`Hit Rate@k`, `MRR`, `L1 Gate Acc`) | `load_golden()`, `evaluate_retrieval()` | `json.loads()`, `set()`, `next((... for ...), None)` |
+| `src/eval_judge.py` | LLM-as-a-judge faithfulness grader (`grounded: true/false`) | `JUDGE_PROMPT`, `JudgeResult`, `_parse_judge_json()`, `judge_faithfulness()` | Structured JSON prompting, `re.sub()`, defensive `json.loads()` |
+| `src/eval_run.py` | Runs full 35-Q eval for any named config and saves `eval/reports/<name>.json` | `_retry_call()`, `run_eval()` | Retry/backoff on `429` & `503`, `re.compile(r"\[\d+\]")`, `json.dumps(..., indent=2)` |
+| `src/compare_eval.py` | Prints side-by-side comparison table across saved reports | `compare_reports()` | `Path.glob("*.json")`, f-string table formatting |
+
+### Project 3: Release-Gated RAG *(in progress)*
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `src/releases.py` | Immutable release registry (`release/v1.json`) + active pointer (`release/active.json`) | `save_release()`, `load_release()`, `config_from_release()`, `set_active()`, `get_active()`, `list_releases()` | `FileExistsError` (immutability), `RagConfig(**dict)` unpacking |
 
 ---
 
