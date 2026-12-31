@@ -1,0 +1,31 @@
+{
+  "version": "v2",
+  "ts": "2026-12-31T06:13:23.149662+00:00",
+  "status": "rejected",
+  "reasons": [
+    "Faithfulness 79.3% < floor 95.0%",
+    "Citation rate 13.8% < floor 85.0%",
+    "Faithfulness regressed: 79.3% < active 100.0%",
+    "Refusal accuracy regressed: 88.6% < active 94.3%"
+  ],
+  "config": {
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "top_k": 4,
+    "embedding_model": "all-MiniLM-L6-v2",
+    "prompt_version": "v_weak",
+    "min_score": 0.35
+  },
+  "metrics": {
+    "hit_rate_at_k": 1.0,
+    "mrr": 0.84,
+    "refusal_accuracy": 0.8857,
+    "answerable_answered_rate": 1.0,
+    "unanswerable_refused_rate": 0.6,
+    "citation_rate": 0.1379,
+    "faithfulness_rate": 0.7931,
+    "avg_latency_ms": 5487,
+    "avg_input_tokens": 535,
+    "total_input_tokens": 18734
+  }
+}

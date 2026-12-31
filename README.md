@@ -1,12 +1,16 @@
-# Docs Q&A With Receipts + Eval Harness
+# Docs Q&A With Receipts — Evaluated & Release-Gated RAG
 
-A RAG API over the **FastAPI documentation** built from scratch in Python (**no LangChain or LlamaIndex**), paired with an automated **35-question evaluation harness**. Every answer comes with receipts: numbered citations (`[1]`, `[2]`), raw retrieved chunks, cosine similarity scores, immutable `RagConfig`, and a structured JSONL run log. When the docs don't support an answer, it refuses honestly via a two-layer refusal design instead of hallucinating.
+A RAG API over the **FastAPI documentation** built from scratch in Python (**no LangChain or LlamaIndex**), with three layered engineering pillars:
+
+1. **Receipts & Honest Refusal (Project 1):** Every answer returns numbered citations (`[1]`, `[2]`), raw retrieved chunks, cosine similarity scores, latency, and token usage. A two-layer refusal design stops weak matches before the LLM and refuses unsupported questions inside the prompt.
+2. **Automated Eval Harness (Project 2):** A 35-question golden set (`25` answerable + `10` unanswerable) measuring **Hit Rate@k**, **MRR**, **Refusal Accuracy**, **Citation Rate**, and **LLM-as-a-Judge Faithfulness**.
+3. **Release-Gated Deployments (Project 3):** Immutable versioned release manifests (`release/v1.json`…`v4.json`), automated regression gates, live release switching via `release/active.json` (**no server restart**), and 1-command rollback.
 
 ---
 
 ## Evaluation Results (35-Question Golden Set)
 
-Measured with `python -m src.eval_run <config>` and `python -m src.compare_eval` across **25 answerable** + **10 unanswerable** questions (`5` off-topic + `5` tricky on-topic):
+Measured with `python -m src.eval_run <config>` and `python -m src.compare_eval`:
 
 | Config | Hit@k | MRR | RefusalAcc | CiteRate | Faithful | AvgTok | AvgMs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -17,91 +21,39 @@ Measured with `python -m src.eval_run <config>` and `python -m src.compare_eval`
 **Key findings:**
 - **`baseline` vs `top_k_15`:** Raising `top_k` from `4` to `15` fixed both missed answerable questions (`q03` Pydantic request body & `q24` async tests), hitting **100.0% Refusal Accuracy** (25/25 answered, 10/10 refused) — at **3.7×** more input tokens (`565` → `2,112`).
 - **`baseline` vs `weak_prompt`:** With identical retrieval (`Hit@4 = 100%`, `MRR = 0.8400`), removing the strict *"Use ONLY the numbered context"* rule dropped **Citation Rate** from `91.3%` → **`13.8%`**, **Faithfulness** from `100.0%` → **`79.3%`**, and missed **all 4** tricky on-topic refusals (`q31`, `q32`, `q33`, `q35`).
-- **Layer 1 + Layer 2 refusal:** Layer 1 (`min_score=0.35`) blocked 6/10 unanswerable questions before calling Gemini (`0` tokens, `~113ms`); Layer 2 caught the remaining 4 tricky FastAPI-sounding questions inside the prompt.
+- **Two-layer refusal:** Layer 1 (`min_score=0.35`) blocked 6/10 unanswerable questions before calling Gemini (`0` tokens, `~113ms`); Layer 2 caught the remaining 4 tricky FastAPI-sounding questions inside the prompt.
+
+---
+
+## Release History (`release/active.json` → `v4`)
+
+| Version | Experiment | Status | Gate Outcome / Reasons |
+| --- | --- | --- | --- |
+| **`v1`** | `baseline` | `promoted` | Initial baseline |
+| **`v2`** | `weak_prompt` | `rejected` | Faithfulness `79.3% < 95%`, Citation rate `13.8% < 85%`, Faithfulness regressed vs `v1` (`100%`), Refusal accuracy regressed vs `v1` (`94.3%`) |
+| **`v3`** | `top_k_15` | `rejected` | Avg input tokens `2112 > budget 1000` |
+| **`v4`** *(active)* | `top_k_15` (`--no-budget`) | `promoted` | Passed all quality gates; live on `POST /ask` and `GET /release` |
 
 ---
 
 ## Architecture
 
 ```text
-INGEST (run once)
+INGEST (run once per index config)
 docs/*.md  ->  chunker  ->  embedder (all-MiniLM-L6-v2)  ->  Chroma (cosine space)
 
-ASK (every request)
+ASK (live API — reads release/active.json on every request)
 question -> embedder -> Chroma top-k -> confidence check (min_score)
    if weak: return "I don't know based on the docs." + retrieved chunks (0 LLM tokens)
    if ok:   build numbered prompt -> Gemini -> answer with [1][2] citations
-then write a JSONL log line and return answer + sources
+then write a JSONL log line and return release_version + answer + sources
 
-EVAL (offline benchmark)
-eval/golden_set.jsonl -> retrieve (Hit@k, MRR) -> generate (RefusalAcc, CiteRate) -> Gemini judge (Faithfulness)
-                      -> eval/reports/<config>.json -> compare_eval
+EVAL & RELEASE GATE (offline CI-style workflow)
+eval/golden_set.jsonl -> eval_run -> eval/reports/<config>.json
+                      -> promote -> gate.check_gate(candidate, active)
+                      -> release/<version>.json (immutable: promoted or rejected)
+                      -> release/active.json (updated only if promoted; 1-command rollback)
 ```
-
----
-
-## Project Structure
-
-```text
-rag-receipts/
-  data/docs/            # FastAPI English markdown docs
-  eval/
-    golden_set.jsonl    # 35-question benchmark (25 answerable, 10 unanswerable)
-    reports/            # Saved JSON evaluation reports per config
-  release/
-    v1.json             # Immutable release manifest (config + metrics + status)
-    active.json         # Pointer to the currently active release
-  src/
-    config.py           # Immutable RagConfig dataclass + collection naming
-    chunking.py         # Overlapping fixed-size chunker with heading metadata
-    ingest.py           # Embed chunks and upsert into local Chroma (cosine space)
-    retrieve.py         # Cached embedder + cosine similarity retrieval
-    generate.py         # Versioned prompt templates + Google Gemini API call
-    logger.py           # Structured JSONL run logger
-    app.py              # FastAPI POST /ask endpoint with two-layer refusal
-    experiments.py      # "Break it on purpose" experiment runner
-    eval_retrieval.py   # Retrieval-only eval (Hit Rate@k, MRR, L1 Gate Acc)
-    eval_judge.py       # LLM-as-a-judge faithfulness evaluator
-    eval_run.py         # Full 35-question eval runner with retry logic
-    compare_eval.py     # Side-by-side comparison table across saved reports
-    releases.py         # Immutable release registry + active pointer
-  logs/runs.jsonl       # Query history (gitignored)
-  requirements.txt      # Pinned Python dependencies
-  README.md
-```
-
----
-
-## Codebase Guide (File-by-File Map & Key APIs)
-
-### Project 1: Core RAG App + Receipts
-
-| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
-| --- | --- | --- | --- |
-| `src/config.py` | Immutable home for all RAG settings | `RagConfig`, `collection_name` | `@dataclass(frozen=True)`, `@property` |
-| `src/chunking.py` | Reads `.md` docs and slices overlapping chunks with heading metadata | `Chunk`, `_nearest_heading()`, `chunk_text()`, `load_and_chunk_docs()` | `Path.rglob("*.md")`, `.relative_to().as_posix()`, `re.findall(..., re.MULTILINE)`, `enumerate()` |
-| `src/ingest.py` | Embeds chunks and upserts them into local Chroma in batches | `ingest_docs()` | `SentenceTransformer`, `.encode().tolist()`, `chromadb.PersistentClient`, `get_or_create_collection(metadata={"hnsw:space": "cosine"})`, `collection.upsert()` |
-| `src/retrieve.py` | Embeds user questions with the same model and returns top-`k` chunks + cosine similarity | `RetrievedChunk`, `_get_model()`, `retrieve()` | `_MODEL_CACHE`, `client.get_collection()`, `collection.query(..., include=[...])`, `zip()` |
-| `src/generate.py` | Builds numbered `[1][2]` context, applies versioned prompts, calls Gemini | `PROMPTS`, `REFUSAL_TEXT`, `GenerationResult`, `format_context()`, `generate_answer()` | `load_dotenv()`, `os.getenv()`, `genai.Client`, `client.models.generate_content()`, `response.usage_metadata` |
-| `src/logger.py` | Appends one structured JSON line per request to `logs/runs.jsonl` | `log_run()` | `datetime.now(timezone.utc).isoformat()`, `Path.mkdir(parents=True, exist_ok=True)`, `json.dumps()` |
-| `src/app.py` | FastAPI `POST /ask` endpoint with two-layer refusal | `AskRequest`, `SourceItem`, `AskResponse`, `ask()` | `FastAPI()`, `pydantic.BaseModel`, `Field(..., min_length=1)`, `@app.post(..., response_model=...)`, `time.perf_counter()` |
-| `src/experiments.py` | Exploratory runner across broken/test configs | `EXPERIMENTS`, `ensure_ingested()`, `run_experiment()` | `client.list_collections()`, `sys.argv`, `time.sleep()` |
-
-### Project 2: Automated Eval Harness
-
-| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
-| --- | --- | --- | --- |
-| `eval/golden_set.jsonl` | Fixed 35-question benchmark (`25` answerable, `5` off-topic, `5` tricky on-topic) | `id`, `question`, `should_refuse`, `expected_files`, `notes` | JSONL format (one JSON object per line) |
-| `src/eval_retrieval.py` | Fast zero-LLM retrieval evaluation (`Hit Rate@k`, `MRR`, `L1 Gate Acc`) | `load_golden()`, `evaluate_retrieval()` | `json.loads()`, `set()`, `next((... for ...), None)` |
-| `src/eval_judge.py` | LLM-as-a-judge faithfulness grader (`grounded: true/false`) | `JUDGE_PROMPT`, `JudgeResult`, `_parse_judge_json()`, `judge_faithfulness()` | Structured JSON prompting, `re.sub()`, defensive `json.loads()` |
-| `src/eval_run.py` | Runs full 35-Q eval for any named config and saves `eval/reports/<name>.json` | `_retry_call()`, `run_eval()` | Retry/backoff on `429` & `503`, `re.compile(r"\[\d+\]")`, `json.dumps(..., indent=2)` |
-| `src/compare_eval.py` | Prints side-by-side comparison table across saved reports | `compare_reports()` | `Path.glob("*.json")`, f-string table formatting |
-
-### Project 3: Release-Gated RAG *(in progress)*
-
-| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
-| --- | --- | --- | --- |
-| `src/releases.py` | Immutable release registry (`release/v1.json`) + active pointer (`release/active.json`) | `save_release()`, `load_release()`, `config_from_release()`, `set_active()`, `get_active()`, `list_releases()` | `FileExistsError` (immutability), `RagConfig(**dict)` unpacking |
 
 ---
 
@@ -119,7 +71,7 @@ pip install -r requirements.txt
 python -m src.ingest
 uvicorn src.app:app --reload
 ```
-Open **`http://127.0.0.1:8000/docs`** to test `POST /ask`.
+Open **`http://127.0.0.1:8000/docs`** to test **`POST /ask`** and **`GET /release`**.
 
 ### 2. Run the Evaluation Harness
 ```powershell
@@ -127,20 +79,53 @@ python -m src.eval_retrieval            # Fast local check (0 LLM calls)
 python -m src.eval_run baseline         # Full 35-Q eval -> eval/reports/baseline.json
 python -m src.eval_run top_k_15
 python -m src.eval_run weak_prompt
-python -m src.compare_eval              # Side-by-side table
+python -m src.compare_eval              # Side-by-side comparison table
 ```
+
+### 3. Promote & Roll Back Releases
+```powershell
+python -m src.promote v2 weak_prompt               # Blocked by quality gates
+python -m src.promote v3 top_k_15                  # Blocked by token budget gate
+python -m src.promote v4 top_k_15 --no-budget      # Promoted -> active.json = v4
+python -m src.promote rollback v1                  # Instant rollback -> active.json = v1
+```
+
+`src/app.py` reads `release/active.json` dynamically on every request — promoting or rolling back takes effect immediately with **no server restart**.
 
 ---
 
-## Design Decisions
+## Codebase Guide (File-by-File Map & Key APIs)
 
-| Decision | Why it matters |
-| --- | --- |
-| All settings live in a frozen `RagConfig` | Prevents accidental mutation and makes every experiment reproducible |
-| Prompts live in a versioned dict (`PROMPTS`) | Prompt edits can be compared and tracked cleanly |
-| Collection name encodes chunk/model config | Separate indexes never mix when testing different chunk sizes |
-| `retrieve()` and `generate()` are separate | Separates retrieval failures from generation failures |
-| Every request appends to `logs/runs.jsonl` | Feeds offline evaluation and future release gating |
+### Project 1: Core RAG App + Receipts
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `src/config.py` | Immutable home for all RAG settings | `RagConfig`, `collection_name` | `@dataclass(frozen=True)`, `@property` |
+| `src/chunking.py` | Reads `.md` docs and slices overlapping chunks with heading metadata | `Chunk`, `_nearest_heading()`, `chunk_text()`, `load_and_chunk_docs()` | `Path.rglob("*.md")`, `.relative_to().as_posix()`, `re.findall(..., re.MULTILINE)`, `enumerate()` |
+| `src/ingest.py` | Embeds chunks and upserts them into local Chroma in batches | `ingest_docs()` | `SentenceTransformer`, `.encode().tolist()`, `chromadb.PersistentClient`, `get_or_create_collection(metadata={"hnsw:space": "cosine"})`, `collection.upsert()` |
+| `src/retrieve.py` | Embeds user questions with the same model and returns top-`k` chunks + cosine similarity | `RetrievedChunk`, `_get_model()`, `retrieve()` | `_MODEL_CACHE`, `client.get_collection()`, `collection.query(..., include=[...])`, `zip()` |
+| `src/generate.py` | Builds numbered `[1][2]` context, applies versioned prompts, calls Gemini | `PROMPTS`, `REFUSAL_TEXT`, `GenerationResult`, `format_context()`, `generate_answer()` | `load_dotenv()`, `os.getenv()`, `genai.Client`, `client.models.generate_content()`, `response.usage_metadata` |
+| `src/logger.py` | Appends one structured JSON line per request to `logs/runs.jsonl` | `log_run()` | `datetime.now(timezone.utc).isoformat()`, `Path.mkdir(parents=True, exist_ok=True)`, `json.dumps()` |
+| `src/app.py` | FastAPI `POST /ask` & `GET /release` serving `release/active.json` live | `_active_release()`, `AskRequest`, `SourceItem`, `AskResponse`, `current_release()`, `ask()` | `FastAPI()`, `pydantic.BaseModel`, `Field(..., min_length=1)`, `@app.get`, `@app.post`, `time.perf_counter()` |
+| `src/experiments.py` | Exploratory runner across broken/test configs | `EXPERIMENTS`, `ensure_ingested()`, `run_experiment()` | `client.list_collections()`, `sys.argv`, `time.sleep()` |
+
+### Project 2: Automated Eval Harness
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `eval/golden_set.jsonl` | Fixed 35-question benchmark (`25` answerable, `5` off-topic, `5` tricky on-topic) | `id`, `question`, `should_refuse`, `expected_files`, `notes` | JSONL format (one JSON object per line) |
+| `src/eval_retrieval.py` | Fast zero-LLM retrieval evaluation (`Hit Rate@k`, `MRR`, `L1 Gate Acc`) | `load_golden()`, `evaluate_retrieval()` | `json.loads()`, `set()`, `next((... for ...), None)` |
+| `src/eval_judge.py` | LLM-as-a-judge faithfulness grader (`grounded: true/false`) | `JUDGE_PROMPT`, `JudgeResult`, `_parse_judge_json()`, `judge_faithfulness()` | Structured JSON prompting, `re.sub()`, defensive `json.loads()` |
+| `src/eval_run.py` | Runs full 35-Q eval for any named config and saves `eval/reports/<name>.json` | `_retry_call()`, `run_eval()` | Retry/backoff on `429` & `503`, `re.compile(r"\[\d+\]")`, `json.dumps(..., indent=2)` |
+| `src/compare_eval.py` | Prints side-by-side comparison table across saved reports | `compare_reports()` | `Path.glob("*.json")`, f-string table formatting |
+
+### Project 3: Release-Gated RAG
+
+| File | Purpose | Main Functions / Classes | Key Framework & Python APIs |
+| --- | --- | --- | --- |
+| `src/releases.py` | Immutable release registry (`release/v*.json`) + active pointer (`release/active.json`) | `save_release()`, `load_release()`, `config_from_release()`, `set_active()`, `get_active()`, `list_releases()` | `FileExistsError` (immutability), `RagConfig(**dict)` unpacking |
+| `src/gate.py` | Regression gate checking floors, cost budget, and active-release regressions | `GateResult`, `check_gate()` | `@dataclass(frozen=True)`, multi-rule validation returning structured reasons |
+| `src/promote.py` | CLI orchestrator: eval → gate → save immutable release → promote or rollback | `promote()`, `rollback()` | `sys.argv`, guarded rollback (refuses `rejected` versions) |
 
 ---
 
@@ -169,7 +154,7 @@ python -m src.compare_eval              # Side-by-side table
 
 ## "Break It On Purpose" Lab (10-Question Exploratory Run)
 
-Before building the full 35-question eval harness, each broken config was run against 10 questions (5 answerable, 5 unanswerable) using `python -m src.experiments <name>`:
+Before building the 35-question eval harness, each broken config was run against 10 questions (5 answerable, 5 unanswerable) using `python -m src.experiments <name>`:
 
 | Experiment | Change | Answerable (5) | Unanswerable (5) | What happened |
 | --- | --- | --- | --- | --- |
@@ -190,10 +175,10 @@ Before building the full 35-question eval harness, each broken config was run ag
 - **Similarity thresholds are only a rough signal:** With `50`-character chunks, off-topic questions jumped to `0.390` and `0.362`, slipping past `min_score=0.35` into Gemini.
 - **Chunk size trades precision for context and cost:** `3,000`-char chunks diluted embeddings and drove prompts up to `4,874` tokens, while `50`-char chunks ballooned the index to `38,317` fragments.
 - **Caching & Layer 1 gating save real time and tokens:** Caching `all-MiniLM-L6-v2` in memory cut warm latency from `16.8s` to `3.9s`, and Layer 1 refusal returned in `113ms` with `0` LLM tokens.
+- **Automated release gates turn evals into safety:** Immutable release manifests + `check_gate()` made it impossible to accidentally ship `weak_prompt` (`v2`) or an over-budget config (`v3`), while enabling instant rollback between `v4` and `v1`.
 
 ---
 
 ## What's Next
 
-- **Project 3 (Release-Gated RAG):** Save each `RagConfig` + eval report as an immutable versioned release (`v1`, `v2`, ...), enforce automated regression gates (blocking drops in faithfulness, citation rate, or refusal accuracy), and support 1-command rollback.
-- **Project 4 (RAG Reliability Platform):** Add hybrid search (BM25 + Dense + reranking), background re-embedding, shadow traffic, and automatic rollback.
+- **Project 4 (RAG Reliability Platform):** Add hybrid search (BM25 + Dense + cross-encoder reranking), background re-embedding for zero-downtime index swaps, shadow traffic testing, and automatic rollback on live metric regressions.
